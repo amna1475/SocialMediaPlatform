@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.notification import Notification
-from app.routers.auth import get_current_user
+from app.dependencies import get_current_user
 from app.models.user import User
 
 router = APIRouter(prefix="/notifications", tags=["Notifications"])

@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from app.database import SessionLocal
 from app.models.comment import Comment
 from app.models.post import Post
-from app.routers.auth import get_current_user
+from app.dependencies import get_current_user
 router = APIRouter(prefix="/comments", tags=["Comments"])
 
 def get_db():
@@ -14,7 +14,7 @@ def get_db():
         db.close()
 
 # Creating comment
-@router.posts("/")
+@router.post("/")
 def create_comment(
     post_id: int,
     text: str,

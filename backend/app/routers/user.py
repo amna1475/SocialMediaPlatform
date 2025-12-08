@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.database import SessionLocal
 from app.models.user import User
-from app.routers.auth import get_current_user
+from app.dependencies import get_current_user
 from pydantic import BaseModel
 from typing import Optional
 
@@ -28,13 +28,13 @@ def get_db():
     finally:
         db.close()
 
-# 1️⃣ Get All Users
+# Get All Users
 # GET /users/
 @router.get("/", response_model=list[UserResponse])
 def list_users(db: Session = Depends(get_db)):
     return db.query(User).all()
 
-# 2️⃣ Get Current Logged-in User Profile
+# Get Current Logged-in User Profile
 # GET /users/me
 @router.get("/me", response_model=UserResponse)
 def get_my_profile(
@@ -44,7 +44,7 @@ def get_my_profile(
     user = db.query(User).filter(User.user_id == user_id).first()
     return user
 
-# 3️⃣ Get User by ID
+# Get User by ID
 # GET /users/{user_id}
 @router.get("/{user_id}", response_model=UserResponse)
 def get_user(user_id: int, db: Session = Depends(get_db)):
@@ -53,7 +53,7 @@ def get_user(user_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="User not found")
     return user
 
-# 4️⃣ Update User Profile
+# Update User Profile
 # PUT /users/update
 class UpdateUserSchema(BaseModel):
     username: Optional[str] = None
@@ -82,7 +82,7 @@ def update_user(
 
     return user
 
-# 5️⃣ Delete Account
+# Delete Account
 # DELETE /users/delete
 @router.delete("/delete")
 def delete_account(

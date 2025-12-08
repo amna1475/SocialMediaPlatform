@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from app.database import SessionLocal
 from app.models.post import Post
-from app.routers.auth import get_current_user
+from app.dependencies import get_current_user
 
 router = APIRouter(prefix="/posts", tags=["Posts"])
 
@@ -24,3 +24,5 @@ def create_post(content: str, user_id: int = Depends(get_current_user), db: Sess
 @router.get("/")
 def list_posts(db: Session = Depends(get_db)):
     return db.query(Post).all()
+
+# to get specific users post
