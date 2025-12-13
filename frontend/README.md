@@ -272,12 +272,6 @@ npm install
 - Check browser console for errors
 - Ensure all imports are correct
 
-## 👥 Team Members
-
-- [Your Name] - Frontend Development
-- [Team Member 2] - Backend Development
-- [Team Member 3] - Database Design
-
 ## 📄 License
 
 This project is created for educational purposes as part of CSC336 - Web Technologies course.
