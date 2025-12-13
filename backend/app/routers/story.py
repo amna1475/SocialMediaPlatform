@@ -43,6 +43,27 @@ def get_active_stories(db: Session = Depends(get_db)):
 
     return {"total": len(stories), "stories": stories}
 
+@router.delete("/{story_id}", status_code=204)
+def delete_story(
+    story_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Delete a story (only owner or admin can delete)."""
+
+    story = db.query(Story).filter(Story.story_id == story_id).first()
+
+    if not story:
+        raise HTTPException(status_code=404, detail="Story not found")
+
+    if story.user_id != current_user.user_id and not current_user.is_admin:
+        raise HTTPException(status_code=403, detail="Not authorized to delete this story")
+
+    db.delete(story)
+    db.commit()
+
+    return  
+
 @router.get("/user/{user_id}")
 def get_user_stories(user_id: int, db: Session = Depends(get_db)):
     """Get active stories of a specific user."""
