@@ -72,26 +72,21 @@ pulse-frontend/
 
 ### Installation
 
-1. **Clone the repository**
-   ```bash
-   git clone <your-repo-url>
-   cd pulse-frontend
-   ```
+npm create vite@latest frontend -- --template react
+cd frontend
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
+# Install dependencies
+npm install
+npm install react-router-dom axios lucide-react
+npm install -D tailwindcss postcss autoprefixer
 
-3. **Start the development server**
-   ```bash
-   npm start
-   ```
+# Initialize Tailwind
+npx tailwindcss init -p
 
-4. **Open in browser**
-   ```
-   http://localhost:3000
-   ```
+# Copy all your files from artifacts (use updated index.css and tailwind.config.js above)
+
+# Run with Vite
+npm run dev
 
 ## 📦 Dependencies
 
