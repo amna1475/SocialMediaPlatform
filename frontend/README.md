@@ -72,21 +72,19 @@ pulse-frontend/
 
 ### Installation
 
-npm create vite@latest frontend -- --template react
-cd frontend
+   - npm create vite@latest frontend -- --template react
+   - cd frontend
 
 # Install dependencies
-npm install
-npm install react-router-dom axios lucide-react
-npm install -D tailwindcss postcss autoprefixer
+   - npm install
+   - npm install react-router-dom axios lucide-react
+   - npm install -D tailwindcss postcss autoprefixer
 
 # Initialize Tailwind
-npx tailwindcss init -p
-
-# Copy all your files from artifacts (use updated index.css and tailwind.config.js above)
+   - npx tailwindcss init -p
 
 # Run with Vite
-npm run dev
+   - npm run dev
 
 ## 📦 Dependencies
 
