@@ -49,7 +49,12 @@ const Home = ({ currentUser }) => {
 
   const handleLikePost = async (postId) => {
     try {
-      await likePost(postId);
+      const response = await likePost(postId);
+      if (response.success) {
+        // Refresh posts to get updated like counts
+        const updatedPosts = await getPosts();
+        setPosts(updatedPosts);
+      }
     } catch (error) {
       console.error('Error liking post:', error);
     }
@@ -57,7 +62,12 @@ const Home = ({ currentUser }) => {
 
   const handleAddComment = async (postId, commentText) => {
     try {
-      await addComment(postId, commentText);
+      const response = await addComment(postId, commentText);
+      if (response.success) {
+        // Refresh posts to get updated comment counts
+        const updatedPosts = await getPosts();
+        setPosts(updatedPosts);
+      }
     } catch (error) {
       console.error('Error adding comment:', error);
     }
@@ -65,7 +75,12 @@ const Home = ({ currentUser }) => {
 
   const handleDeletePost = async (postId) => {
     try {
-      setPosts(posts.filter(p => p.post_id !== postId));
+      const response = await deletePost(postId);
+      if (response.success) {
+        // Refresh posts after deletion
+        const updatedPosts = await getPosts();
+        setPosts(updatedPosts);
+      }
     } catch (error) {
       console.error('Error deleting post:', error);
     }

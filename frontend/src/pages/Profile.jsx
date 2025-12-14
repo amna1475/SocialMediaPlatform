@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { Calendar, Edit } from 'lucide-react';
 import PostCard from '../components/PostCard';
-import { getUserProfile, getUserPosts, followUser, likePost, addComment } from '../services/api';
+import { getUserProfile, getUserPosts, followUser, likePost, addComment, deletePost } from '../services/api';
 
 const Profile = ({ currentUser }) => {
   const { userId } = useParams();
@@ -46,7 +46,12 @@ const Profile = ({ currentUser }) => {
 
   const handleLikePost = async (postId) => {
     try {
-      await likePost(postId);
+      const response = await likePost(postId);
+      if (response.success) {
+        // Refresh posts to get updated like counts
+        const updatedPosts = await getUserPosts(parseInt(userId));
+        setPosts(updatedPosts);
+      }
     } catch (error) {
       console.error('Error liking post:', error);
     }
@@ -54,9 +59,27 @@ const Profile = ({ currentUser }) => {
 
   const handleAddComment = async (postId, commentText) => {
     try {
-      await addComment(postId, commentText);
+      const response = await addComment(postId, commentText);
+      if (response.success) {
+        // Refresh posts to get updated comment counts
+        const updatedPosts = await getUserPosts(parseInt(userId));
+        setPosts(updatedPosts);
+      }
     } catch (error) {
       console.error('Error adding comment:', error);
+    }
+  };
+
+  const handleDeletePost = async (postId) => {
+    try {
+      const response = await deletePost(postId);
+      if (response.success) {
+        // Refresh posts after deletion
+        const updatedPosts = await getUserPosts(parseInt(userId));
+        setPosts(updatedPosts);
+      }
+    } catch (error) {
+      console.error('Error deleting post:', error);
     }
   };
 
@@ -196,6 +219,7 @@ const Profile = ({ currentUser }) => {
                     currentUser={currentUser}
                     onLike={handleLikePost}
                     onComment={handleAddComment}
+                    onDelete={handleDeletePost}
                   />
                 ))
               )}

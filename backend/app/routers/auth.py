@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.user import User
 from app.schemas.token import Token
-from app.schemas.user import UserCreate, UserLogin
+from app.schemas.user import UserCreate, UserLogin, UserResponse
 from app.utils.password_hash import hash_password, verify_password
 from app.utils.jwt_handler import create_jwt_token
 
@@ -26,7 +26,8 @@ def register(user_data: UserCreate, db: Session = Depends(get_db)):
         email=user_data.email,
         hashed_password=hashed_pwd,
         profile_info=user_data.profile_info,
-        profile_picture=user_data.profile_picture
+        profile_picture=user_data.profile_picture,
+        is_admin=False
     )
 
     db.add(new_user)
@@ -34,7 +35,23 @@ def register(user_data: UserCreate, db: Session = Depends(get_db)):
     db.refresh(new_user)
 
     token = create_jwt_token(user_id=new_user.user_id)
-    return {"access_token": token, "token_type": "bearer"}
+    
+    # Return user data without password
+    user_response = UserResponse(
+        user_id=new_user.user_id,
+        username=new_user.username,
+        email=new_user.email,
+        profile_info=new_user.profile_info,
+        profile_picture=new_user.profile_picture,
+        created_at=new_user.created_at,
+        updated_at=new_user.updated_at
+    )
+    
+    return {
+        "access_token": token,
+        "token_type": "bearer",
+        "user": user_response
+    }
 
 @router.post("/login", response_model=Token)
 def login(user_data: UserLogin, db: Session = Depends(get_db)):
@@ -48,4 +65,20 @@ def login(user_data: UserLogin, db: Session = Depends(get_db)):
         )
 
     token = create_jwt_token(user_id=user.user_id)
-    return {"access_token": token, "token_type": "bearer"}
+    
+    # Return user data without password
+    user_response = UserResponse(
+        user_id=user.user_id,
+        username=user.username,
+        email=user.email,
+        profile_info=user.profile_info,
+        profile_picture=user.profile_picture,
+        created_at=user.created_at,
+        updated_at=user.updated_at
+    )
+    
+    return {
+        "access_token": token,
+        "token_type": "bearer",
+        "user": user_response
+    }

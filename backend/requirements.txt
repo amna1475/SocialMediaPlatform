@@ -2,6 +2,10 @@
 fastapi==0.113.0
 uvicorn[standard]==0.23.2
 
+# Database
+sqlalchemy==2.0.23
+psycopg2-binary==2.9.9
+
 # Pydantic for data validation
 pydantic==2.6.2
 

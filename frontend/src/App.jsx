@@ -7,6 +7,7 @@ import Home from './pages/Home';
 import Profile from './pages/Profile';
 import Notifications from './pages/Notifications';
 import Messages from './pages/Messages';
+import { getCurrentUser } from './services/api';
 
 function App() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -16,14 +17,30 @@ function App() {
     checkAuth();
   }, []);
 
-  const checkAuth = () => {
+  const checkAuth = async () => {
     try {
       const token = localStorage.getItem('token');
       const userData = localStorage.getItem('user');
 
       if (token && userData) {
-        const user = JSON.parse(userData);
-        setCurrentUser(user);
+        // Try to fetch current user to validate token
+        try {
+          const user = await getCurrentUser();
+          if (user) {
+            setCurrentUser(user);
+            // Update stored user data
+            localStorage.setItem('user', JSON.stringify(user));
+          } else {
+            // Token invalid, clear storage
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+          }
+        } catch (error) {
+          // Token invalid or expired
+          console.error('Token validation failed:', error);
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+        }
       }
     } catch (error) {
       console.error('Error checking auth:', error);
@@ -32,8 +49,16 @@ function App() {
     }
   };
 
-  const handleLogin = (user) => {
+  const handleLogin = (user, token) => {
     setCurrentUser(user);
+    localStorage.setItem('token', token);
+    localStorage.setItem('user', JSON.stringify(user));
+  };
+
+  const handleLogout = () => {
+    setCurrentUser(null);
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
   };
 
   if (loading) {
@@ -52,7 +77,8 @@ function App() {
             <Navbar 
               user={currentUser} 
               notificationCount={2} 
-              messageCount={1} 
+              messageCount={1}
+              onLogout={handleLogout}
             />
             <div className="flex min-h-screen pt-[60px]">
               <Sidebar user={currentUser} />

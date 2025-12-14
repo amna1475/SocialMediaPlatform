@@ -23,7 +23,6 @@ if register_res.status_code not in (200, 201):
     print("❌ Registration failed. Stopping tests.")
     exit()
 
-# ---------------- LOGIN ----------------
 print("\n Testing Login...")
 
 login_res = requests.post(

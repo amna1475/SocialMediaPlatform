@@ -35,9 +35,7 @@ const Login = ({ onLogin }) => {
       }
 
       if (response.success) {
-        localStorage.setItem('token', response.token);
-        localStorage.setItem('user', JSON.stringify(response.user));
-        if (onLogin) onLogin(response.user);
+        if (onLogin) onLogin(response.user, response.token);
         navigate('/home');
       } else {
         alert(response.message || 'Authentication failed');

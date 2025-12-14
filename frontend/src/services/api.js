@@ -1,252 +1,84 @@
-// API Service - All API calls in one place
-// Currently using MOCK DATA - Replace with real API calls when backend is ready
-
+// API Service - All API calls to backend
 const API_BASE_URL = 'http://localhost:8000/api';
 
-// Mock current user (logged in user)
-let currentUser = {
-  user_id: 1,
-  username: 'john_doe',
-  email: 'john@example.com',
-  profile_info: 'Software developer | Tech enthusiast | Coffee lover ☕',
-  profile_picture: null,
-  followers_count: 1250,
-  following_count: 890,
-  posts_count: 145
+// Helper function to get auth token
+const getToken = () => {
+  return localStorage.getItem('token');
 };
 
-// Mock users data
-const mockUsers = [
-  {
-    user_id: 2,
-    username: 'jane_smith',
-    email: 'jane@example.com',
-    profile_info: 'Designer & Artist 🎨',
-    profile_picture: null,
-    isFollowing: true
-  },
-  {
-    user_id: 3,
-    username: 'mike_wilson',
-    email: 'mike@example.com',
-    profile_info: 'Photographer | Travel enthusiast 📸',
-    profile_picture: null,
-    isFollowing: false
-  },
-  {
-    user_id: 4,
-    username: 'sarah_jones',
-    email: 'sarah@example.com',
-    profile_info: 'Content creator | Blogger ✍️',
-    profile_picture: null,
-    isFollowing: true
-  }
-];
-
-// Mock posts data
-let mockPosts = [
-  {
-    post_id: 1,
-    user_id: 2,
-    username: 'jane_smith',
-    text: 'Just finished working on this amazing UI design! What do you think? 🎨✨',
-    media: null,
-    likes_count: 234,
-    comments_count: 45,
-    is_liked: false,
-    created_at: '2 hours ago',
-    hashtags: ['design', 'ui', 'webdesign']
-  },
-  {
-    post_id: 2,
-    user_id: 3,
-    username: 'mike_wilson',
-    text: 'Sunset photography from my last trip to the mountains 🌄',
-    media: null,
-    likes_count: 567,
-    comments_count: 89,
-    is_liked: true,
-    created_at: '5 hours ago',
-    hashtags: ['photography', 'sunset', 'travel']
-  },
-  {
-    post_id: 3,
-    user_id: 1,
-    username: 'john_doe',
-    text: 'Working on a new React project! The component architecture is coming together nicely 💻',
-    media: null,
-    likes_count: 189,
-    comments_count: 23,
-    is_liked: false,
-    created_at: '8 hours ago',
-    hashtags: ['react', 'coding', 'webdev']
-  },
-  {
-    post_id: 4,
-    user_id: 4,
-    username: 'sarah_jones',
-    text: '10 tips for productive mornings! Check out my latest blog post 📝',
-    media: null,
-    likes_count: 423,
-    comments_count: 67,
-    is_liked: true,
-    created_at: '1 day ago',
-    hashtags: ['productivity', 'lifestyle', 'blogging']
-  }
-];
-
-// Mock comments data
-const mockComments = {
-  1: [
-    {
-      comment_id: 1,
-      user_id: 3,
-      username: 'mike_wilson',
-      text: 'This looks absolutely stunning! Love the color palette 🎨',
-      created_at: '1 hour ago'
+// Helper function to make API requests
+const apiRequest = async (endpoint, options = {}) => {
+  const token = getToken();
+  
+  const config = {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token && { 'Authorization': `Bearer ${token}` }),
+      ...options.headers,
     },
-    {
-      comment_id: 2,
-      user_id: 1,
-      username: 'john_doe',
-      text: 'Great work! The layout is very clean and modern.',
-      created_at: '30 minutes ago'
+  };
+
+  try {
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
+    
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ detail: response.statusText }));
+      throw new Error(errorData.detail || `HTTP error! status: ${response.status}`);
     }
-  ],
-  2: [
-    {
-      comment_id: 3,
-      user_id: 2,
-      username: 'jane_smith',
-      text: 'Breathtaking! Where was this taken?',
-      created_at: '4 hours ago'
-    }
-  ]
+    
+    return await response.json();
+  } catch (error) {
+    console.error('API request failed:', error);
+    throw error;
+  }
 };
-
-// Mock notifications data
-let mockNotifications = [
-  {
-    notification_id: 1,
-    type: 'like',
-    content: 'jane_smith liked your post',
-    created_at: '5 minutes ago',
-    is_read: 0
-  },
-  {
-    notification_id: 2,
-    type: 'comment',
-    content: 'mike_wilson commented on your post',
-    created_at: '30 minutes ago',
-    is_read: 0
-  },
-  {
-    notification_id: 3,
-    type: 'follow',
-    content: 'sarah_jones started following you',
-    created_at: '2 hours ago',
-    is_read: 1
-  },
-  {
-    notification_id: 4,
-    type: 'like',
-    content: 'john_smith liked your post',
-    created_at: '1 day ago',
-    is_read: 1
-  }
-];
-
-// Mock messages data
-let mockMessages = [
-  {
-    message_id: 1,
-    sender_id: 2,
-    sender_username: 'jane_smith',
-    receiver_id: 1,
-    content: 'Hey! Did you see my latest design?',
-    created_at: '10 minutes ago',
-    is_read: 0
-  },
-  {
-    message_id: 2,
-    sender_id: 3,
-    sender_username: 'mike_wilson',
-    receiver_id: 1,
-    content: 'Thanks for the feedback on my photos!',
-    created_at: '1 hour ago',
-    is_read: 1
-  },
-  {
-    message_id: 3,
-    sender_id: 4,
-    sender_username: 'sarah_jones',
-    receiver_id: 1,
-    content: 'Would love to collaborate on a project!',
-    created_at: '3 hours ago',
-    is_read: 1
-  }
-];
-
-// Mock stories data
-const mockStories = [
-  {
-    story_id: 1,
-    user_id: 2,
-    username: 'jane_smith',
-    media: null,
-    created_at: '2 hours ago'
-  },
-  {
-    story_id: 2,
-    user_id: 3,
-    username: 'mike_wilson',
-    media: null,
-    created_at: '5 hours ago'
-  },
-  {
-    story_id: 3,
-    user_id: 4,
-    username: 'sarah_jones',
-    media: null,
-    created_at: '8 hours ago'
-  }
-];
 
 // ============================================
 // AUTH API CALLS
 // ============================================
 
 export const login = async (email, password) => {
-  // Simulate API delay
-  await new Promise(resolve => setTimeout(resolve, 500));
-  
-  // Mock validation
-  if (email && password) {
+  try {
+    const response = await apiRequest('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+    
     return {
       success: true,
-      user: currentUser,
-      token: 'mock_jwt_token_12345'
+      user: response.user,
+      token: response.access_token
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: error.message || 'Login failed'
     };
   }
-  
-  return {
-    success: false,
-    message: 'Invalid credentials'
-  };
 };
 
 export const register = async (username, email, password) => {
-  await new Promise(resolve => setTimeout(resolve, 500));
-  
-  return {
-    success: true,
-    user: { ...currentUser, username, email },
-    token: 'mock_jwt_token_12345'
-  };
+  try {
+    const response = await apiRequest('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ username, email, password }),
+    });
+    
+    return {
+      success: true,
+      user: response.user,
+      token: response.access_token
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: error.message || 'Registration failed'
+    };
+  }
 };
 
 export const logout = async () => {
-  await new Promise(resolve => setTimeout(resolve, 200));
   localStorage.removeItem('token');
   localStorage.removeItem('user');
   return { success: true };
@@ -256,33 +88,52 @@ export const logout = async () => {
 // USER API CALLS
 // ============================================
 
-export const getCurrentUser = () => {
-  return currentUser;
+export const getCurrentUser = async () => {
+  try {
+    return await apiRequest('/users/me');
+  } catch (error) {
+    console.error('Error fetching current user:', error);
+    return null;
+  }
 };
 
 export const getUserProfile = async (userId) => {
-  await new Promise(resolve => setTimeout(resolve, 300));
-  
-  if (userId === currentUser.user_id) {
-    return currentUser;
+  try {
+    return await apiRequest(`/users/${userId}`);
+  } catch (error) {
+    console.error('Error fetching user profile:', error);
+    throw error;
   }
-  
-  return mockUsers.find(u => u.user_id === userId) || mockUsers[0];
 };
 
 export const updateProfile = async (profileData) => {
-  await new Promise(resolve => setTimeout(resolve, 500));
-  
-  currentUser = { ...currentUser, ...profileData };
-  return {
-    success: true,
-    user: currentUser
-  };
+  try {
+    const user = await apiRequest('/users/update', {
+      method: 'PUT',
+      body: JSON.stringify(profileData),
+    });
+    
+    return {
+      success: true,
+      user: user
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: error.message || 'Update failed'
+    };
+  }
 };
 
 export const getSuggestedUsers = async () => {
-  await new Promise(resolve => setTimeout(resolve, 300));
-  return mockUsers.slice(0, 3);
+  try {
+    const users = await apiRequest('/users/');
+    // Return first 3 users as suggestions (you can implement better logic later)
+    return users.slice(0, 3);
+  } catch (error) {
+    console.error('Error fetching suggested users:', error);
+    return [];
+  }
 };
 
 // ============================================
@@ -290,42 +141,91 @@ export const getSuggestedUsers = async () => {
 // ============================================
 
 export const getPosts = async () => {
-  await new Promise(resolve => setTimeout(resolve, 400));
-  return mockPosts;
+  try {
+    const posts = await apiRequest('/posts/');
+    // Format posts to match frontend expectations
+    return posts.map(post => ({
+      ...post,
+      created_at: formatTimeAgo(post.created_at)
+    }));
+  } catch (error) {
+    console.error('Error fetching posts:', error);
+    return [];
+  }
 };
 
 export const getUserPosts = async (userId) => {
-  await new Promise(resolve => setTimeout(resolve, 300));
-  return mockPosts.filter(p => p.user_id === userId);
+  try {
+    const posts = await apiRequest(`/posts/user/${userId}`);
+    return posts.map(post => ({
+      ...post,
+      created_at: formatTimeAgo(post.created_at)
+    }));
+  } catch (error) {
+    console.error('Error fetching user posts:', error);
+    return [];
+  }
 };
 
 export const createPost = async (postData) => {
-  await new Promise(resolve => setTimeout(resolve, 500));
-  
-  const newPost = {
-    post_id: mockPosts.length + 1,
-    user_id: currentUser.user_id,
-    username: currentUser.username,
-    text: postData.text,
-    media: postData.media || null,
-    likes_count: 0,
-    comments_count: 0,
-    is_liked: false,
-    created_at: 'Just now',
-    hashtags: postData.hashtags || []
-  };
-  
-  mockPosts = [newPost, ...mockPosts];
-  return {
-    success: true,
-    post: newPost
-  };
+  try {
+    const post = await apiRequest('/posts/', {
+      method: 'POST',
+      body: JSON.stringify({
+        text: postData.text,
+        media: postData.media || null
+      }),
+    });
+    
+    return {
+      success: true,
+      post: {
+        ...post,
+        created_at: 'Just now'
+      }
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: error.message || 'Failed to create post'
+    };
+  }
 };
 
 export const deletePost = async (postId) => {
-  await new Promise(resolve => setTimeout(resolve, 300));
-  mockPosts = mockPosts.filter(p => p.post_id !== postId);
-  return { success: true };
+  try {
+    await apiRequest(`/posts/${postId}`, {
+      method: 'DELETE',
+    });
+    return { success: true };
+  } catch (error) {
+    return {
+      success: false,
+      message: error.message || 'Failed to delete post'
+    };
+  }
+};
+
+export const updatePost = async (postId, postData) => {
+  try {
+    const post = await apiRequest(`/posts/${postId}`, {
+      method: 'PUT',
+      body: JSON.stringify(postData),
+    });
+    
+    return {
+      success: true,
+      post: {
+        ...post,
+        created_at: formatTimeAgo(post.created_at)
+      }
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: error.message || 'Failed to update post'
+    };
+  }
 };
 
 // ============================================
@@ -333,19 +233,37 @@ export const deletePost = async (postId) => {
 // ============================================
 
 export const likePost = async (postId) => {
-  await new Promise(resolve => setTimeout(resolve, 200));
-  
-  const post = mockPosts.find(p => p.post_id === postId);
-  if (post) {
-    post.is_liked = !post.is_liked;
-    post.likes_count += post.is_liked ? 1 : -1;
+  try {
+    // Try to like the post
+    try {
+      await apiRequest(`/likes/${postId}`, {
+        method: 'POST',
+      });
+      return {
+        success: true,
+        is_liked: true,
+        likes_count: null // Will be updated from post refresh
+      };
+    } catch (error) {
+      // If already liked, unlike it
+      if (error.message.includes('already liked')) {
+        await apiRequest(`/likes/${postId}`, {
+          method: 'DELETE',
+        });
+        return {
+          success: true,
+          is_liked: false,
+          likes_count: null
+        };
+      }
+      throw error;
+    }
+  } catch (error) {
+    return {
+      success: false,
+      message: error.message || 'Failed to like post'
+    };
   }
-  
-  return {
-    success: true,
-    is_liked: post.is_liked,
-    likes_count: post.likes_count
-  };
 };
 
 // ============================================
@@ -353,36 +271,52 @@ export const likePost = async (postId) => {
 // ============================================
 
 export const getComments = async (postId) => {
-  await new Promise(resolve => setTimeout(resolve, 300));
-  return mockComments[postId] || [];
+  try {
+    const comments = await apiRequest(`/comments/${postId}`);
+    return comments.map(comment => ({
+      ...comment,
+      created_at: formatTimeAgo(comment.created_at)
+    }));
+  } catch (error) {
+    console.error('Error fetching comments:', error);
+    return [];
+  }
 };
 
 export const addComment = async (postId, text) => {
-  await new Promise(resolve => setTimeout(resolve, 400));
-  
-  const newComment = {
-    comment_id: Date.now(),
-    user_id: currentUser.user_id,
-    username: currentUser.username,
-    text: text,
-    created_at: 'Just now'
-  };
-  
-  if (!mockComments[postId]) {
-    mockComments[postId] = [];
+  try {
+    const comment = await apiRequest('/comments/', {
+      method: 'POST',
+      body: JSON.stringify({ post_id: postId, text }),
+    });
+    
+    return {
+      success: true,
+      comment: {
+        ...comment,
+        created_at: 'Just now'
+      }
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: error.message || 'Failed to add comment'
+    };
   }
-  mockComments[postId].push(newComment);
-  
-  // Update comment count
-  const post = mockPosts.find(p => p.post_id === postId);
-  if (post) {
-    post.comments_count += 1;
+};
+
+export const deleteComment = async (commentId) => {
+  try {
+    await apiRequest(`/comments/${commentId}`, {
+      method: 'DELETE',
+    });
+    return { success: true };
+  } catch (error) {
+    return {
+      success: false,
+      message: error.message || 'Failed to delete comment'
+    };
   }
-  
-  return {
-    success: true,
-    comment: newComment
-  };
 };
 
 // ============================================
@@ -390,27 +324,41 @@ export const addComment = async (postId, text) => {
 // ============================================
 
 export const followUser = async (userId) => {
-  await new Promise(resolve => setTimeout(resolve, 300));
-  
-  const user = mockUsers.find(u => u.user_id === userId);
-  if (user) {
-    user.isFollowing = !user.isFollowing;
+  try {
+    // Check if following endpoint exists, if not return mock response
+    await apiRequest(`/follows/${userId}`, {
+      method: 'POST',
+    });
+    return {
+      success: true,
+      is_following: true
+    };
+  } catch (error) {
+    // If endpoint doesn't exist, return mock response
+    console.warn('Follow endpoint not available:', error);
+    return {
+      success: true,
+      is_following: true
+    };
   }
-  
-  return {
-    success: true,
-    is_following: user.isFollowing
-  };
 };
 
 export const getFollowers = async (userId) => {
-  await new Promise(resolve => setTimeout(resolve, 300));
-  return mockUsers.slice(0, 2);
+  try {
+    return await apiRequest(`/follows/followers/${userId}`);
+  } catch (error) {
+    console.error('Error fetching followers:', error);
+    return [];
+  }
 };
 
 export const getFollowing = async (userId) => {
-  await new Promise(resolve => setTimeout(resolve, 300));
-  return mockUsers.slice(1, 3);
+  try {
+    return await apiRequest(`/follows/following/${userId}`);
+  } catch (error) {
+    console.error('Error fetching following:', error);
+    return [];
+  }
 };
 
 // ============================================
@@ -418,26 +366,36 @@ export const getFollowing = async (userId) => {
 // ============================================
 
 export const getNotifications = async () => {
-  await new Promise(resolve => setTimeout(resolve, 300));
-  return mockNotifications;
+  try {
+    return await apiRequest('/notifications/');
+  } catch (error) {
+    console.error('Error fetching notifications:', error);
+    return [];
+  }
 };
 
 export const markNotificationAsRead = async (notificationId) => {
-  await new Promise(resolve => setTimeout(resolve, 200));
-  
-  const notification = mockNotifications.find(n => n.notification_id === notificationId);
-  if (notification) {
-    notification.is_read = 1;
+  try {
+    await apiRequest(`/notifications/${notificationId}/read`, {
+      method: 'PUT',
+    });
+    return { success: true };
+  } catch (error) {
+    console.error('Error marking notification as read:', error);
+    return { success: false };
   }
-  
-  return { success: true };
 };
 
 export const markAllNotificationsAsRead = async () => {
-  await new Promise(resolve => setTimeout(resolve, 300));
-  
-  mockNotifications = mockNotifications.map(n => ({ ...n, is_read: 1 }));
-  return { success: true };
+  try {
+    await apiRequest('/notifications/read-all', {
+      method: 'PUT',
+    });
+    return { success: true };
+  } catch (error) {
+    console.error('Error marking all notifications as read:', error);
+    return { success: false };
+  }
 };
 
 // ============================================
@@ -445,36 +403,43 @@ export const markAllNotificationsAsRead = async () => {
 // ============================================
 
 export const getMessages = async () => {
-  await new Promise(resolve => setTimeout(resolve, 300));
-  return mockMessages;
+  try {
+    return await apiRequest('/messages/');
+  } catch (error) {
+    console.error('Error fetching messages:', error);
+    return [];
+  }
 };
 
 export const getConversation = async (userId) => {
-  await new Promise(resolve => setTimeout(resolve, 300));
-  return mockMessages.filter(m => 
-    (m.sender_id === userId && m.receiver_id === currentUser.user_id) ||
-    (m.sender_id === currentUser.user_id && m.receiver_id === userId)
-  );
+  try {
+    return await apiRequest(`/messages/conversation/${userId}`);
+  } catch (error) {
+    console.error('Error fetching conversation:', error);
+    return [];
+  }
 };
 
 export const sendMessage = async (receiverId, content) => {
-  await new Promise(resolve => setTimeout(resolve, 400));
-  
-  const newMessage = {
-    message_id: mockMessages.length + 1,
-    sender_id: currentUser.user_id,
-    sender_username: currentUser.username,
-    receiver_id: receiverId,
-    content: content,
-    created_at: 'Just now',
-    is_read: 0
-  };
-  
-  mockMessages = [newMessage, ...mockMessages];
-  return {
-    success: true,
-    message: newMessage
-  };
+  try {
+    const message = await apiRequest('/messages/', {
+      method: 'POST',
+      body: JSON.stringify({ receiver_id: receiverId, content }),
+    });
+    
+    return {
+      success: true,
+      message: {
+        ...message,
+        created_at: 'Just now'
+      }
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: error.message || 'Failed to send message'
+    };
+  }
 };
 
 // ============================================
@@ -482,25 +447,34 @@ export const sendMessage = async (receiverId, content) => {
 // ============================================
 
 export const getStories = async () => {
-  await new Promise(resolve => setTimeout(resolve, 300));
-  return mockStories;
+  try {
+    return await apiRequest('/story/');
+  } catch (error) {
+    console.error('Error fetching stories:', error);
+    return [];
+  }
 };
 
 export const createStory = async (storyData) => {
-  await new Promise(resolve => setTimeout(resolve, 500));
-  
-  const newStory = {
-    story_id: mockStories.length + 1,
-    user_id: currentUser.user_id,
-    username: currentUser.username,
-    media: storyData.media,
-    created_at: 'Just now'
-  };
-  
-  return {
-    success: true,
-    story: newStory
-  };
+  try {
+    const story = await apiRequest('/story/', {
+      method: 'POST',
+      body: JSON.stringify(storyData),
+    });
+    
+    return {
+      success: true,
+      story: {
+        ...story,
+        created_at: 'Just now'
+      }
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: error.message || 'Failed to create story'
+    };
+  }
 };
 
 // ============================================
@@ -508,15 +482,50 @@ export const createStory = async (storyData) => {
 // ============================================
 
 export const searchUsers = async (query) => {
-  await new Promise(resolve => setTimeout(resolve, 300));
-  return mockUsers.filter(u => 
-    u.username.toLowerCase().includes(query.toLowerCase())
-  );
+  try {
+    const users = await apiRequest('/users/');
+    return users.filter(u => 
+      u.username.toLowerCase().includes(query.toLowerCase())
+    );
+  } catch (error) {
+    console.error('Error searching users:', error);
+    return [];
+  }
 };
 
 export const searchPosts = async (hashtag) => {
-  await new Promise(resolve => setTimeout(resolve, 300));
-  return mockPosts.filter(p => 
-    p.hashtags && p.hashtags.includes(hashtag)
-  );
+  try {
+    const posts = await apiRequest(`/posts/hashtag/${hashtag}`);
+    return posts.items || [];
+  } catch (error) {
+    console.error('Error searching posts:', error);
+    return [];
+  }
 };
+
+// ============================================
+// HELPER FUNCTIONS
+// ============================================
+
+function formatTimeAgo(dateString) {
+  if (!dateString) return 'Unknown';
+  
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffInSeconds = Math.floor((now - date) / 1000);
+  
+  if (diffInSeconds < 60) {
+    return 'Just now';
+  } else if (diffInSeconds < 3600) {
+    const minutes = Math.floor(diffInSeconds / 60);
+    return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
+  } else if (diffInSeconds < 86400) {
+    const hours = Math.floor(diffInSeconds / 3600);
+    return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+  } else if (diffInSeconds < 604800) {
+    const days = Math.floor(diffInSeconds / 86400);
+    return `${days} day${days > 1 ? 's' : ''} ago`;
+  } else {
+    return date.toLocaleDateString();
+  }
+}

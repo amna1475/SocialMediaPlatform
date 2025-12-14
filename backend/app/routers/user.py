@@ -38,11 +38,10 @@ def list_users(db: Session = Depends(get_db)):
 # GET /users/me
 @router.get("/me", response_model=UserResponse)
 def get_my_profile(
-    user_id: int = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    user = db.query(User).filter(User.user_id == user_id).first()
-    return user
+    return current_user
 
 # Get User by ID
 # GET /users/{user_id}
@@ -64,37 +63,28 @@ class UpdateUserSchema(BaseModel):
 @router.put("/update", response_model=UserResponse)
 def update_user(
     data: UpdateUserSchema,
-    user_id: int = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    user = db.query(User).filter(User.user_id == user_id).first()
-
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
     if data.username:
-        user.username = data.username
+        current_user.username = data.username
     if data.profile_info:
-        user.profile_info = data.profile_info
+        current_user.profile_info = data.profile_info
     if data.profile_picture:
-        user.profile_picture = data.profile_picture
+        current_user.profile_picture = data.profile_picture
     db.commit()
-    db.refresh(user)
+    db.refresh(current_user)
 
-    return user
+    return current_user
 
 # Delete Account
 # DELETE /users/delete
 @router.delete("/delete")
 def delete_account(
-    user_id: int = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    user = db.query(User).filter(User.user_id == user_id).first()
-
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
-
-    db.delete(user)
+    db.delete(current_user)
     db.commit()
 
     return {"message": "Account deleted successfully"}
