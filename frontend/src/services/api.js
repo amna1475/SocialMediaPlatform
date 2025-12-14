@@ -38,6 +38,8 @@ const apiRequest = async (endpoint, options = {}) => {
 // AUTH API CALLS
 // ============================================
 
+// Update your login function in services/api.js
+
 export const login = async (email, password) => {
   try {
     const response = await apiRequest('/auth/login', {
@@ -45,12 +47,18 @@ export const login = async (email, password) => {
       body: JSON.stringify({ email, password }),
     });
     
+    // DEBUG: Log the raw response
+    console.log('Raw API Response:', response);
+    console.log('User from response:', response.user);
+    console.log('is_admin from response:', response.user?.is_admin);
+    
     return {
       success: true,
-      user: response.user,
+      user: response.user, // This should include is_admin from backend
       token: response.access_token
     };
   } catch (error) {
+    console.error('Login error:', error);
     return {
       success: false,
       message: error.message || 'Login failed'
@@ -285,7 +293,7 @@ export const getComments = async (postId) => {
 
 export const addComment = async (postId, text) => {
   try {
-    const comment = await apiRequest('/comments/', {
+    const comment = await apiRequest('/comments/create', {
       method: 'POST',
       body: JSON.stringify({ post_id: postId, text }),
     });
@@ -326,7 +334,7 @@ export const deleteComment = async (commentId) => {
 export const followUser = async (userId) => {
   try {
     // Check if following endpoint exists, if not return mock response
-    await apiRequest(`/follows/${userId}`, {
+    await apiRequest(`/follow/${userId}`, {
       method: 'POST',
     });
     return {
@@ -345,7 +353,7 @@ export const followUser = async (userId) => {
 
 export const getFollowers = async (userId) => {
   try {
-    return await apiRequest(`/follows/followers/${userId}`);
+    return await apiRequest(`/follow/followers/${userId}`);
   } catch (error) {
     console.error('Error fetching followers:', error);
     return [];
@@ -354,7 +362,7 @@ export const getFollowers = async (userId) => {
 
 export const getFollowing = async (userId) => {
   try {
-    return await apiRequest(`/follows/following/${userId}`);
+    return await apiRequest(`/follow/following/${userId}`);
   } catch (error) {
     console.error('Error fetching following:', error);
     return [];
@@ -448,16 +456,19 @@ export const sendMessage = async (receiverId, content) => {
 
 export const getStories = async () => {
   try {
-    return await apiRequest('/story/');
+    const data = await apiRequest('/stories/');
+    // Return the array of stories only
+    return data.stories || [];
   } catch (error) {
     console.error('Error fetching stories:', error);
     return [];
   }
 };
 
+
 export const createStory = async (storyData) => {
   try {
-    const story = await apiRequest('/story/', {
+    const story = await apiRequest('/stories/create', {
       method: 'POST',
       body: JSON.stringify(storyData),
     });
@@ -477,10 +488,7 @@ export const createStory = async (storyData) => {
   }
 };
 
-// ============================================
 // SEARCH API CALLS
-// ============================================
-
 export const searchUsers = async (query) => {
   try {
     const users = await apiRequest('/users/');
@@ -503,10 +511,7 @@ export const searchPosts = async (hashtag) => {
   }
 };
 
-// ============================================
 // HELPER FUNCTIONS
-// ============================================
-
 function formatTimeAgo(dateString) {
   if (!dateString) return 'Unknown';
   
@@ -529,3 +534,108 @@ function formatTimeAgo(dateString) {
     return date.toLocaleDateString();
   }
 }
+
+// Get all users (Admin only)
+export const getAllUsers = async () => {
+  try {
+    const token = getToken();
+    console.log('Fetching users with token:', token ? 'Token exists' : 'No token');
+    
+    const response = await fetch(`${API_BASE_URL}/admin/users`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    });
+    
+    console.log('Users response status:', response.status);
+    console.log('Users response headers:', response.headers);
+    
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('Users API error response:', errorText);
+      throw new Error(`HTTP ${response.status}: ${errorText}`);
+    }
+    
+    const data = await response.json();
+    console.log('Users data received:', data);
+    return data;
+  } catch (error) {
+    console.error('Error in getAllUsers:', error);
+    throw error;
+  }
+};
+
+// Get all posts (Admin only)
+export const getAllPosts = async () => {
+  try {
+    const token = getToken();
+    console.log('Fetching posts with token:', token ? 'Token exists' : 'No token');
+    
+    const response = await fetch(`${API_BASE_URL}/admin/posts`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    });
+    
+    console.log('Posts response status:', response.status);
+    console.log('Posts response headers:', response.headers);
+    
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('Posts API error response:', errorText);
+      throw new Error(`HTTP ${response.status}: ${errorText}`);
+    }
+    
+    const data = await response.json();
+    console.log('Posts data received:', data);
+    return data;
+  } catch (error) {
+    console.error('Error in getAllPosts:', error);
+    throw error;
+  }
+};
+
+// Delete user (Admin only)
+export const deleteUser = async (userId) => {
+  try {
+    const token = getToken();
+    
+    const response = await fetch(`${API_BASE_URL}/admin/users/${userId}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    });
+    
+    return response;
+  } catch (error) {
+    console.error('Error in deleteUser:', error);
+    throw error;
+  }
+};
+
+// Delete post (Admin only)
+export const deletePostByAdmin = async (postId) => {
+  try {
+    const token = getToken();
+    
+    const response = await fetch(`${API_BASE_URL}/admin/posts/${postId}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    });
+    
+    return response;
+  } catch (error) {
+    console.error('Error in deletePostByAdmin:', error);
+    throw error;
+  }
+};
+

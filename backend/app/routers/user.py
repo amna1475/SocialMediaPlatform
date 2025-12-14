@@ -13,7 +13,7 @@ class UserResponse(BaseModel):
     email: str
     profile_info: Optional[str] = None
     profile_picture: Optional[str] = None
-
+    is_admin: bool 
     class Config:
         orm_mode = True
 
@@ -41,7 +41,17 @@ def get_my_profile(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    return current_user
+    return {
+        "user_id": current_user.user_id,
+        "username": current_user.username,
+        "email": current_user.email,
+        "profile_info": current_user.profile_info,
+        "profile_picture": current_user.profile_picture,
+        "is_admin": current_user.is_admin,  # ← Make sure this is here
+        "created_at": current_user.created_at,
+        "updated_at": current_user.updated_at
+    }
+
 
 # Get User by ID
 # GET /users/{user_id}

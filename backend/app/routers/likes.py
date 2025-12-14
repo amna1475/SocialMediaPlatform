@@ -8,7 +8,6 @@ from app.dependencies import get_current_user
 
 router = APIRouter(prefix="/likes", tags=["Likes"])
 
-
 #  LIKE A POST 
 @router.post("/{post_id}", status_code=status.HTTP_201_CREATED)
 def like_post(

@@ -7,7 +7,9 @@ import Home from './pages/Home';
 import Profile from './pages/Profile';
 import Notifications from './pages/Notifications';
 import Messages from './pages/Messages';
+import AdminDashboard from './pages/Admin';
 import { getCurrentUser } from './services/api';
+
 
 function App() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -30,6 +32,10 @@ function App() {
             setCurrentUser(user);
             // Update stored user data
             localStorage.setItem('user', JSON.stringify(user));
+            
+            // DEBUG: Log user data to check admin status
+            console.log('Current User:', user);
+            console.log('Is Admin?', user.is_admin);
           } else {
             // Token invalid, clear storage
             localStorage.removeItem('token');
@@ -53,6 +59,10 @@ function App() {
     setCurrentUser(user);
     localStorage.setItem('token', token);
     localStorage.setItem('user', JSON.stringify(user));
+    
+    // DEBUG: Log on login
+    console.log('User logged in:', user);
+    console.log('Is Admin?', user.is_admin);
   };
 
   const handleLogout = () => {
@@ -88,6 +98,19 @@ function App() {
                   <Route path="/profile/:userId" element={<Profile currentUser={currentUser} />} />
                   <Route path="/notifications" element={<Notifications />} />
                   <Route path="/messages" element={<Messages currentUser={currentUser} />} />
+                  
+                  {/* Admin Route - Fixed */}
+                  <Route 
+                    path="/admin" 
+                    element={
+                      currentUser?.is_admin === true ? (
+                        <AdminDashboard currentUser={currentUser} />
+                      ) : (
+                        <Navigate to="/home" replace />
+                      )
+                    }
+                  />
+
                   <Route path="/explore" element={<PlaceholderPage title="Explore" />} />
                   <Route path="/trending" element={<PlaceholderPage title="Trending" />} />
                   <Route path="/saved" element={<PlaceholderPage title="Saved Posts" />} />

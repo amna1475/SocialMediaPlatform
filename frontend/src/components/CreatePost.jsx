@@ -107,7 +107,7 @@ const CreatePost = ({ isOpen, onClose, onSubmit, currentUser }) => {
               <Image size={20} />
               <span>Photo</span>
             </button>
-            <span className="text-slate-500 text-xs">Media upload coming soon</span>
+            <span className="text-slate-500 text-xs"></span>
           </div>
 
           <div className="h-px bg-dark-border mb-4"></div>

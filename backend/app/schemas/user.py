@@ -30,6 +30,7 @@ class UserResponse(UserBase):
     user_id: int
     created_at: datetime
     updated_at: Optional[datetime] = None
+    is_admin: bool
     class Config:
         from_attributes = True
 

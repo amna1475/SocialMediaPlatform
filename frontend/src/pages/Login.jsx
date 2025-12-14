@@ -34,9 +34,26 @@ const Login = ({ onLogin }) => {
         response = await register(formData.username, formData.email, formData.password);
       }
 
+      // DEBUG: Log the entire response to see structure
+      console.log('Login Response:', response);
+      console.log('User Object:', response.user);
+      console.log('Is Admin:', response.user?.is_admin);
+
       if (response.success) {
-        if (onLogin) onLogin(response.user, response.token);
-        navigate('/home');
+        // Call onLogin to set user in App.js
+        if (onLogin) {
+          onLogin(response.user, response.token);
+        }
+        
+        // Check admin status and navigate accordingly
+        const isAdmin = response.user?.is_admin === true;
+        console.log('Navigating to:', isAdmin ? '/admin' : '/home');
+        
+        if (isAdmin) {
+          navigate('/admin');
+        } else {
+          navigate('/home');
+        }
       } else {
         alert(response.message || 'Authentication failed');
       }

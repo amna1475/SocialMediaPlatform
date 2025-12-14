@@ -9,6 +9,13 @@ from app.dependencies import get_current_user
 
 router = APIRouter(prefix="/stories", tags=["Stories"])
 
+@router.get("/")
+def read_stories(db: Session = Depends(get_db)):
+    """Get all stories."""
+
+    stories = db.query(Story).order_by(Story.created_at.desc()).all()
+    return {"total": len(stories), "stories": stories}  
+
 @router.post("/create")
 def create_story(
     media: str,

@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.routers import auth,user,posts,likes,hashtags,notifications,comments,follows,story,messages
+from app.routers import auth,user,posts,likes,admin,hashtags,notifications,comments,follows,story,messages
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import Base, engine
@@ -8,9 +8,14 @@ from app.database import Base, engine
 app = FastAPI(title="Social Media App")
 
 # Allow frontend apps to talk to backend
+origins = [
+    "http://localhost:5173",  # your frontend origin
+    # "http://127.0.0.1:5173"
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],   # In production, restrict this
+    allow_origins=origins,  # or ["*"] to allow all origins (for dev only)
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -27,6 +32,7 @@ app.include_router(messages.router, prefix="/api")
 app.include_router(story.router, prefix="/api")
 app.include_router(hashtags.router, prefix="/api")
 app.include_router(notifications.router, prefix="/api")
+app.include_router(admin.router, prefix="/api")
 
 @app.get("/")
 def read_root():

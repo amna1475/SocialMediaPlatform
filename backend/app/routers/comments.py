@@ -9,7 +9,7 @@ from app.dependencies import get_current_user
 router = APIRouter(prefix="/comments", tags=["Comments"])
 
 # Creating comment
-@router.post("/")
+@router.post("/create")
 def create_comment(
     post_id: int,
     text: str,

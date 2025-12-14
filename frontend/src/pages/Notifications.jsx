@@ -13,16 +13,17 @@ const Notifications = () => {
   }, []);
 
   const loadNotifications = async () => {
-    try {
-      setLoading(true);
-      const data = await getNotifications();
-      setNotifications(data);
-    } catch (error) {
-      console.error('Error loading notifications:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  try {
+    setLoading(true);
+    const data = await getNotifications();
+    setNotifications(data.notifications || []); // ✅ use the notifications array
+  } catch (error) {
+    console.error('Error loading notifications:', error);
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   const handleMarkAsRead = async (notificationId) => {
     try {

@@ -21,6 +21,7 @@ def register(user_data: UserCreate, db: Session = Depends(get_db)):
 
     hashed_pwd = hash_password(user_data.password)
 
+    # Default registration is always non-admin
     new_user = User(
         username=user_data.username,
         email=user_data.email,
@@ -34,9 +35,10 @@ def register(user_data: UserCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(new_user)
 
-    token = create_jwt_token(user_id=new_user.user_id)
+    # Include is_admin in JWT
+    token = create_jwt_token(user_id=new_user.user_id, is_admin=new_user.is_admin)
     
-    # Return user data without password
+    # Return user data including is_admin
     user_response = UserResponse(
         user_id=new_user.user_id,
         username=new_user.username,
@@ -44,7 +46,8 @@ def register(user_data: UserCreate, db: Session = Depends(get_db)):
         profile_info=new_user.profile_info,
         profile_picture=new_user.profile_picture,
         created_at=new_user.created_at,
-        updated_at=new_user.updated_at
+        updated_at=new_user.updated_at,
+        is_admin=new_user.is_admin
     )
     
     return {
@@ -59,24 +62,20 @@ def login(user_data: UserLogin, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.email == user_data.email).first()
 
     if not user or not verify_password(user_data.password, user.hashed_password):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email or password"
-        )
+       raise HTTPException(status_code=401, detail="Invalid email or password")
 
-    token = create_jwt_token(user_id=user.user_id)
-    
-    # Return user data without password
+    token = create_jwt_token(user_id=user.user_id, is_admin=user.is_admin)
+
     user_response = UserResponse(
-        user_id=user.user_id,
-        username=user.username,
-        email=user.email,
-        profile_info=user.profile_info,
-        profile_picture=user.profile_picture,
-        created_at=user.created_at,
-        updated_at=user.updated_at
+    user_id=user.user_id,
+    username=user.username,
+    email=user.email,
+    profile_info=user.profile_info,
+    profile_picture=user.profile_picture,
+    created_at=user.created_at,
+    updated_at=user.updated_at,
+    is_admin=user.is_admin
     )
-    
     return {
         "access_token": token,
         "token_type": "bearer",
