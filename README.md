@@ -1,4 +1,4 @@
-# Pulse – Social Media Platform
+# SocioConnect – Social Media Platform
 
 A modern, full‑stack social media web application built with **React** and **FastAPI**. Pulse enables users to connect, share posts, follow other users, exchange messages, and explore trending content in a clean, minimalistic interface.
 
